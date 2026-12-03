@@ -75,8 +75,7 @@ Once the bot is online in Discord (press `Ctrl + R` in Discord if slash commands
 ### Running Database Tests
 To verify MongoDB connectivity and schema validation independently of Discord:
 ```bash
-node src/testing/test-connection.js
-node src/testing/test-services.js
+npm test
 ```
 
 ## Database Schema
