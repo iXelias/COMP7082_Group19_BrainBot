@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } = require('discord.js');
 const { listDecksByOwner } = require('../services/deckService');
 const { listFlashcardsByDeck, deleteFlashcard } = require('../services/flashcardService');
 
@@ -54,15 +54,50 @@ module.exports =
         const cardId = interaction.options.getString('card').trim();
         const ownerId = interaction.user.id;
 
-        try
-        {
-            const deletedCard = await deleteFlashcard({ cardId, ownerId });
+        const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId('delete_confirm')
+                .setLabel('Delete')
+                .setStyle(ButtonStyle.Danger),
+            new ButtonBuilder()
+                .setCustomId('delete_cancel')
+                .setLabel('Cancel')
+                .setStyle(ButtonStyle.Secondary)
+        );
 
-            await interaction.reply({ content: `Deleted flashcard:\n**Q:** ${ deletedCard.question }`, flags: MessageFlags.Ephemeral });
-        }
-        catch (error)
+        const response = await interaction.reply({
+            content: 'Are you sure you want to delete this flashcard? This cannot be undone.',
+            components: [row],
+            flags: MessageFlags.Ephemeral,
+            fetchReply: true
+        });
+
+        const collector = response.createMessageComponentCollector({
+            componentType: ComponentType.Button,
+            time: 30 * 1000,
+            max: 1
+        });
+
+        collector.on('collect', async buttonInteraction =>
         {
-            await interaction.reply({ content: `Error: ${ error.message }`, flags: MessageFlags.Ephemeral });
-        }
+            if (buttonInteraction.customId === 'delete_cancel')
+                return await buttonInteraction.update({ content: 'Deletion cancelled. The flashcard was not changed.', components: [] });
+
+            try
+            {
+                const deletedCard = await deleteFlashcard({ cardId, ownerId });
+                await buttonInteraction.update({ content: `Deleted flashcard:\n**Q:** ${ deletedCard.question }`, components: [] });
+            }
+            catch (error)
+            {
+                await buttonInteraction.update({ content: `Error: ${ error.message }`, components: [] });
+            }
+        });
+
+        collector.on('end', async (collected, reason) =>
+        {
+            if (reason === 'time')
+                await interaction.editReply({ content: 'Confirmation timed out. The flashcard was not deleted.', components: [] });
+        });
     }
 };
