@@ -15,5 +15,8 @@
     "mongoose": "^9.12.1",
     "pdf-parse": "^2.4.5",
     "pdf-to-img": "^7.0.2"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0"
   }
 }

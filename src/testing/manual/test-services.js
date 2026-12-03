@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
-const connectDatabase = require('../database');
-const Deck = require('../models/deck');
-const Flashcard = require('../models/flashcard');
-const { createDeck, getDeckById, listDecksByOwner } = require('../services/deckService');
-const { addFlashcard, listFlashcardsByDeck } = require('../services/flashcardService');
+const connectDatabase = require('../../database');
+const Deck = require('../../models/deck');
+const Flashcard = require('../../models/flashcard');
+const { createDeck, getDeckById, listDecksByOwner } = require('../../services/deckService');
+const { addFlashcard, listFlashcardsByDeck } = require('../../services/flashcardService');
 
 async function run()
 {

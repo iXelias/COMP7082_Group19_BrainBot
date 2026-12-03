@@ -38,7 +38,7 @@ async function updateFlashcard({ cardId, ownerId, question, answer, imageUrl })
 
     const card = await Flashcard.findById(cardId);
     if (!card)
-        throw new Error('That flashcard does not exist.');
+        throw new Error('That flashcard could not be found.');
 
     const deck = await getDeckById(card.deckId);
     if (!deck || deck.ownerId !== ownerId)
@@ -84,7 +84,7 @@ async function deleteFlashcard({ cardId, ownerId })
 
     const card = await Flashcard.findById(cardId);
     if (!card)
-        throw new Error('That flashcard does not exist.');
+        throw new Error('That flashcard could not be found.');
 
     const deck = await getDeckById(card.deckId);
     if (!deck || deck.ownerId !== ownerId)
