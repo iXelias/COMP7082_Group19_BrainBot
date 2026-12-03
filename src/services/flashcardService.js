@@ -34,7 +34,7 @@ async function addFlashcard({ deckId, ownerId, question, answer, imageUrl = null
 async function updateFlashcard({ cardId, ownerId, question, answer, imageUrl })
 {
     if (!mongoose.isValidObjectId(cardId))
-        throw new Error('Invalid flashcard ID.');
+        throw new Error('That flashcard could not be found.');
 
     const card = await Flashcard.findById(cardId);
     if (!card)
@@ -80,7 +80,7 @@ async function listFlashcardsByDeck(deckId)
 async function deleteFlashcard({ cardId, ownerId })
 {
     if (!mongoose.isValidObjectId(cardId))
-        throw new Error('Invalid flashcard ID.');
+        throw new Error('That flashcard could not be found.');
 
     const card = await Flashcard.findById(cardId);
     if (!card)

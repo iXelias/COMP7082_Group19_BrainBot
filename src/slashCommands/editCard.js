@@ -66,8 +66,8 @@ module.exports =
     async execute(interaction)
     {
         const cardId = interaction.options.getString('card').trim();
-        const newQuestion = interaction.options.getString('question') ?? undefined;
-        const newAnswer = interaction.options.getString('answer') ?? undefined;
+        const newQuestion = interaction.options.getString('question')?.trim() ?? undefined;
+        const newAnswer = interaction.options.getString('answer')?.trim() ?? undefined;
         const attachment = interaction.options.getAttachment('image');
         const removeImage = interaction.options.getBoolean('remove-image') ?? false;
         const ownerId = interaction.user.id;
