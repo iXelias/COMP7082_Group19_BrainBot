@@ -68,6 +68,8 @@ Once the bot is online in Discord (press `Ctrl + R` in Discord if slash commands
 - `/quiz` — Quiz yourself on a random card from a deck with a private answer reveal button.
 - `/delete-card` — Delete a specific flashcard from a deck.
 - `/delete-deck` — Delete a deck and all flashcards inside it.
+- `/edit-card` — Edit the question, answer or image of a flashcard.
+- `/share-deck` — Share one of your decks with everyone in the server.
 
 ### Running Database Tests
 To verify MongoDB connectivity and schema validation independently of Discord:
@@ -84,17 +86,23 @@ BrainBot uses MongoDB with Mongoose. There are two collections.
 - `description` (String, optional, up to 300 characters)
 - `topic` (String, optional)
 - `ownerId` (String, required): Discord user ID of the creator
+- `isShared` (Boolean, default false): whether the deck is shared with a server
+- `guildId` (String, default null): Discord server ID the deck is shared with
 - `createdAt`, `updatedAt` (Date, automatic)
 
 ### Flashcard
 - `deckId` (ObjectId, required): the deck the card belongs to
 - `question` (String, required, 1–500 characters)
 - `answer` (String, required, 1–500 characters)
+- `imageUrl` (String, optional): image attached to the card
 - `createdAt`, `updatedAt` (Date, automatic)
 
 ### Relationships and Rules
-- One deck has many flashcards; each flashcard belongs to one deck.
-- A user cannot have two decks with the same title.
+- One deck has many flashcards, and each flashcard belongs to one deck.
+- A user cannot have two decks with the same title (not case-sensitive).
+- A deck cannot have two flashcards with the same question (not case-sensitive).
+- Only a deck's creator can share it, and only inside a Discord server.
+- A shared deck is visible to everyone in the server it was shared in.
 - Deleting a deck deletes its flashcards.
 
 ## Setup Verification & Issues Log
