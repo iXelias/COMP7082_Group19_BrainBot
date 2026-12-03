@@ -110,4 +110,4 @@ BrainBot uses MongoDB with Mongoose. There are two collections.
 
 | Date | Tester | Result | Issues Encountered & Resolution |
 | :--- | :--- | :--- | :--- |
-| YYYY-MM-DD | Name | Pass / Fail | e.g., Slash commands took 5 mins to appear; resolved with `Ctrl + R`. |
+| YYYY-MM-DD | Name | Pass / Fail | e.g., Slash commands took 5 mins to appear; resolved with `Ctrl + R` on Windows or 'Cmd + R' on Mac in Discord. |
