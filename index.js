@@ -73,6 +73,32 @@ client.on('messageCreate', (message) =>
         message.reply('Pong!');
 });
 
+function friendlyErrorMessage(error)
+{
+    const name = error?.name ?? '';
+    const message = error?.message ?? '';
+
+    if (name.includes('MongoNetwork') || name.includes('ServerSelection') || /buffering timed out/i.test(message))
+        return 'BrainBot cannot reach its database right now. Please try again in a moment.';
+
+    return 'Something went wrong while running that command. Please try again.';
+}
+
+async function replyWithError(interaction, content)
+{
+    try
+    {
+        if (interaction.replied || interaction.deferred)
+            await interaction.followUp({ content, flags: MessageFlags.Ephemeral });
+        else
+            await interaction.reply({ content, flags: MessageFlags.Ephemeral });
+    }
+    catch (error)
+    {
+        console.error('Could not send the error message to the user:', error.message);
+    }
+}
+
 client.on('interactionCreate', async interaction =>
 {
     const userTag = interaction.user.tag;
@@ -108,10 +134,7 @@ client.on('interactionCreate', async interaction =>
         catch (error)
         {
             console.error(`Execution Error on /${ interaction.commandName }:`, error);
-            if (interaction.replied || interaction.deferred)            
-                await interaction.followUp({ content: 'There was an error while executing this command!', ephemeral: true });            
-            else            
-                await interaction.reply({ content: 'There was an error while executing this command!', ephemeral: true });            
+            await replyWithError(interaction, friendlyErrorMessage(error));
         }
         return;
     }
@@ -126,5 +149,7 @@ client.on('interactionCreate', async interaction =>
     }
 });
 
-
+process.on('unhandledRejection', error => console.error('Unhandled promise rejection:', error));
+process.on('uncaughtException', error => console.error('Uncaught exception:', error));
+client.on('error', error => console.error('Discord client error:', error));
 client.login(process.env.DISCORD_TOKEN);

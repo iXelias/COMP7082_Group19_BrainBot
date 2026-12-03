@@ -159,43 +159,57 @@ module.exports =
 
         collector.on('collect', async buttonInteraction =>
         {
-            if (buttonInteraction.customId === 'quiz_reveal')
-                return await buttonInteraction.update(buildAnswerView(currentIndex));
-
-            if (buttonInteraction.customId === 'quiz_correct') {
-                rightCount++;
-                recordResult('correct');
-            }
-            else if (buttonInteraction.customId === 'quiz_incorrect') {
-                wrongCount++;
-                recordResult('incorrect');
-            }
-            else if (buttonInteraction.customId === 'quiz_skip')
-                skippedCount++;
-
-            currentIndex++;
-
-            if (!(currentIndex < cards.length))
+            try
             {
-                const answeredCount = rightCount + wrongCount;
-                const percentage = answeredCount > 0 ? Math.round((rightCount / answeredCount) * 100) : 0;
+                if (buttonInteraction.customId === 'quiz_reveal')
+                    return await buttonInteraction.update(buildAnswerView(currentIndex));
 
-                const summaryEmbed = new EmbedBuilder()
-                    .setColor(0x00CC66)
-                    .setTitle(`Quiz Complete: ${ deck.title }`)
-                    .setDescription(`You finished reviewing **${ cards.length }** flashcards!`)
-                    .addFields(
-                        { name: 'Correct', value: `${ rightCount }`, inline: true },
-                        { name: 'Incorrect', value: `${ wrongCount }`, inline: true },
-                        { name: 'Skipped', value: `${ skippedCount }`, inline: true },
-                        { name: 'Accuracy', value: `${ percentage }%`, inline: true }
-                    );
+                if (buttonInteraction.customId === 'quiz_correct')
+                {
+                    rightCount++;
+                    recordResult('correct');
+                }
+                else if (buttonInteraction.customId === 'quiz_incorrect')
+                {
+                    wrongCount++;
+                    recordResult('incorrect');
+                }
+                else if (buttonInteraction.customId === 'quiz_skip')
+                    skippedCount++;
 
-                await buttonInteraction.update({ embeds: [summaryEmbed], components: [] });
-                collector.stop('completed');
+                currentIndex++;
+
+                if (!(currentIndex < cards.length))
+                {
+                    const answeredCount = rightCount + wrongCount;
+                    const percentage = answeredCount > 0 ? Math.round((rightCount / answeredCount) * 100) : 0;
+
+                    const summaryEmbed = new EmbedBuilder()
+                        .setColor(0x00CC66)
+                        .setTitle(`Quiz Complete: ${ deck.title }`)
+                        .setDescription(`You finished reviewing **${ cards.length }** flashcards!`)
+                        .addFields(
+                            { name: 'Correct', value: `${ rightCount }`, inline: true },
+                            { name: 'Incorrect', value: `${ wrongCount }`, inline: true },
+                            { name: 'Skipped', value: `${ skippedCount }`, inline: true },
+                            { name: 'Accuracy', value: `${ percentage }%`, inline: true }
+                        );
+
+                    await buttonInteraction.update({ embeds: [summaryEmbed], components: [] });
+                    collector.stop('completed');
+                }
+                else
+                    await buttonInteraction.update(buildQuestionView(currentIndex));
             }
-            else
-                await buttonInteraction.update(buildQuestionView(currentIndex));
+            catch (error)
+            {
+                console.error('Quiz error:', error);
+                await buttonInteraction.reply({
+                    content: 'Something went wrong with the quiz. Please run `/quiz` again.',
+                    flags: MessageFlags.Ephemeral
+                }).catch(() => { });
+                collector.stop('error');
+            }
         });
 
         collector.on('end', async (_, reason) =>
