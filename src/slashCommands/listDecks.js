@@ -20,7 +20,7 @@ module.exports =
             {
                 return await interaction.reply(
                     {
-                        content: "No decks found! Use `/create-deck` to make your first one.",
+                        content: "You have no decks yet. Use `/create-deck` to make your first one.",
                         flags: MessageFlags.Ephemeral
                     });
             }
@@ -28,7 +28,7 @@ module.exports =
             const embed = new EmbedBuilder()
                 .setColor(0x0099FF)
                 .setTitle(`Available Flashcard Decks (${ decks.length })`)
-                .setFooter({ text: 'Use /review or /list-cards to study any of these decks.' });
+                .setFooter({ text: 'Use /quiz or /list-cards to study any of these decks.' });
 
             // Cache usernames so we don't fetch the same creator twice
             const userCache = new Map();
