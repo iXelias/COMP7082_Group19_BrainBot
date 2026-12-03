@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const { listDecksByOwner } = require('../services/deckService');
 const { listFlashcardsByDeck, updateFlashcard } = require('../services/flashcardService');
 

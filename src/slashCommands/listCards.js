@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 // 1. CHANGED: Import listAvailableDecks instead of listDecksByOwner
 const { getDeckById, listAvailableDecks } = require('../services/deckService');
 const { listFlashcardsByDeck } = require('../services/flashcardService');
