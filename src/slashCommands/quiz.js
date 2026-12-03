@@ -1,6 +1,8 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } = require('discord.js');
 const { getDeckById, listAvailableDecks } = require('../services/deckService');
 const { listFlashcardsByDeck } = require('../services/flashcardService');
+const { saveReviewResult } = require('../services/reviewService');
+const { randomUUID } = require('crypto');
 
 module.exports =
 {
@@ -66,9 +68,28 @@ module.exports =
         }
 
         let currentIndex = 0;
+        const sessionId = randomUUID();        
         let rightCount = 0;
         let wrongCount = 0;
         let skippedCount = 0;
+
+        async function recordResult(result)
+        {
+            try
+            {
+                await saveReviewResult({
+                    userId: interaction.user.id,
+                    deckId: deck._id,
+                    cardId: cards[currentIndex]._id,
+                    result,
+                    sessionId
+                });
+            }
+            catch (error)
+            {
+                console.error('Could not save review result:', error);
+            }
+        }        
 
         function buildQuestionView(index)
         {
@@ -141,10 +162,14 @@ module.exports =
             if (buttonInteraction.customId === 'quiz_reveal')
                 return await buttonInteraction.update(buildAnswerView(currentIndex));
 
-            if (buttonInteraction.customId === 'quiz_correct')
+            if (buttonInteraction.customId === 'quiz_correct') {
                 rightCount++;
-            else if (buttonInteraction.customId === 'quiz_incorrect')
+                recordResult('correct');
+            }
+            else if (buttonInteraction.customId === 'quiz_incorrect') {
                 wrongCount++;
+                recordResult('incorrect');
+            }
             else if (buttonInteraction.customId === 'quiz_skip')
                 skippedCount++;
 

@@ -70,6 +70,7 @@ Once the bot is online in Discord (press `Ctrl + R` in Discord if slash commands
 - `/delete-deck` — Delete a deck and all flashcards inside it.
 - `/edit-card` — Edit the question, answer or image of a flashcard.
 - `/share-deck` — Share one of your decks with everyone in the server.
+- `/progress` — See how many cards you have reviewed, how many you knew, and your accuracy per deck.
 
 ### Running Database Tests
 To verify MongoDB connectivity and schema validation independently of Discord:
@@ -79,7 +80,7 @@ node src/testing/test-services.js
 ```
 
 ## Database Schema
-BrainBot uses MongoDB with Mongoose. There are two collections.
+BrainBot uses MongoDB with Mongoose. There are three collections.
 
 ### Deck
 - `title` (String, required, 1–100 characters)
@@ -97,12 +98,20 @@ BrainBot uses MongoDB with Mongoose. There are two collections.
 - `imageUrl` (String, optional): image attached to the card
 - `createdAt`, `updatedAt` (Date, automatic)
 
+### ReviewResult
+- `userId` (String, required): Discord user ID of the reviewer
+- `deckId` (ObjectId, required): the deck that was reviewed
+- `cardId` (ObjectId, required): the flashcard that was answered
+- `result` (String, required): `correct` or `incorrect`
+- `createdAt`, `updatedAt` (Date, automatic)
+
 ### Relationships and Rules
 - One deck has many flashcards, and each flashcard belongs to one deck.
 - A user cannot have two decks with the same title (not case-sensitive).
 - A deck cannot have two flashcards with the same question (not case-sensitive).
-- Only a deck's creator can share it, and only inside a Discord server.
-- A shared deck is visible to everyone in the server it was shared in.
+- Only a deck's creator can share, edit or delete it, and sharing only works inside a Discord server.
+- A shared deck can be reviewed by everyone in the server it was shared in.
+- Each Correct or Incorrect answer in a quiz is saved as a ReviewResult. Skipped cards are not saved.
 - Deleting a deck deletes its flashcards.
 
 ## Setup Verification & Issues Log
