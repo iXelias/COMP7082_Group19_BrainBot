@@ -33,7 +33,7 @@ DISCORD_TOKEN=your_discord_bot_token
 
 ### 4. Discord Developer Portal & Bot Invite (First-Time Setup)
 If you are running your own test instance of the bot:
-1. Open the [Discord Developer Portal](https://discord.com) and select the application.
+1. Open the [Discord Developer Portal](https://discord.com/developers/home) and select the application.
 2. Go to the **Bot** tab, enable **Message Content Intent**, and copy your **Token** for the `.env` file.
 3. Go to **OAuth2 > URL Generator**, check `bot` and `applications.commands`, select `Send Messages` / `Read Message History` permissions, and open the generated URL to invite the bot to your test server.
 
@@ -49,12 +49,15 @@ Loaded command: /create-card (createCard.js)
 Loaded command: /create-deck (createDeck.js)
 Loaded command: /delete-card (deleteCard.js)
 Loaded command: /delete-deck (deleteDeck.js)
+Loaded command: /edit-card (editCard.js)
 Loaded command: /list-cards (listCards.js)
 Loaded command: /list-decks (listDecks.js)
+Loaded command: /progress (progress.js)
 Loaded command: /quiz (quiz.js)
+Loaded command: /share-deck (shareDeck.js)
 Bot is online as BrainBot#1176
 Connected to MongoDB
-Started refreshing 7 application commands.
+Started refreshing 10 application commands.
 Successfully reloaded application commands.
 ```
 
