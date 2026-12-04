@@ -5,15 +5,15 @@ on:
   pull_request:
 
 jobs:
-  test:
+  build:
+    name: Build
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -21,5 +21,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run the tests
-        run: npm test
+      - name: Check that every source file is valid JavaScript
+        run: |
+          node --check index.js
+          find src -name "*.js" -not -path "src/testing/*" -print0 | xargs -0 -n1 node --check
+
+  unit-tests:
+    name: Test (unit)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run unit tests
+        run: npm run test:unit
+
+  functional-tests:
+    name: Test (functional)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run functional tests
+        run: npm run test:functional
