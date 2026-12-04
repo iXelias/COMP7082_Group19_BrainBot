@@ -73,8 +73,12 @@ jobs:
 
           robocopy $env:GITHUB_WORKSPACE $deployPath /MIR /XD .git node_modules /XF .env
 
-          if ($LASTEXITCODE -ge 8) {
-              throw "File deployment failed."
+          if ($LASTEXITCODE -le 7) {
+            Write-Host "Deployment successful!"
+            exit 0
+          } else {
+            Write-Host "Deployment failed!"
+            exit $LASTEXITCODE
           }
 
           Write-Host "Deployment successful!"
