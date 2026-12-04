@@ -54,7 +54,6 @@ jobs:
       - name: Run functional tests
         run: npm run test:functional
 
-
   deploy:
     name: Deploy
     needs: [unit-tests, functional-tests]
@@ -65,76 +64,18 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v5
 
-      - name: Deploy Node.js application
+      - name: Copy files to server
         shell: powershell
         run: |
-          $ErrorActionPreference = "Stop"
-
           $deployPath = "C:\apps\BrainBot"
-          $runtimePath = "C:\apps\BrainBot-runtime"
 
           New-Item -ItemType Directory -Force -Path $deployPath | Out-Null
-          New-Item -ItemType Directory -Force -Path $runtimePath | Out-Null
 
-          # Stop the previous application process
-          $pidFile = Join-Path $runtimePath "app.pid"
-
-          if (Test-Path $pidFile) {
-              $oldPid = Get-Content $pidFile
-
-              if ($oldPid -match '^\d+$') {
-                  $oldProcess = Get-Process -Id ([int]$oldPid) -ErrorAction SilentlyContinue
-
-                  if ($oldProcess -and $oldProcess.ProcessName -eq "node") {
-                      Stop-Process -Id ([int]$oldPid) -Force
-                      Start-Sleep -Seconds 2
-                  }
-              }
-
-              Remove-Item $pidFile -Force
-          }
-
-          # Copy latest repository files to deployment directory
           robocopy $env:GITHUB_WORKSPACE $deployPath /MIR /XD .git node_modules /XF .env
 
           if ($LASTEXITCODE -ge 8) {
-              throw "File deployment failed. Robocopy exit code: $LASTEXITCODE"
+              throw "File deployment failed."
           }
 
-          # Install production dependencies
-          Push-Location $deployPath
-
-          try {
-              npm ci --omit=dev
-
-              if ($LASTEXITCODE -ne 0) {
-                  throw "Dependency installation failed."
-              }
-
-              # Start the updated application
-              $stdout = Join-Path $runtimePath "app.log"
-              $stderr = Join-Path $runtimePath "app-error.log"
-
-              $process = Start-Process `
-                  -FilePath "node" `
-                  -ArgumentList "index.js" `
-                  -WorkingDirectory $deployPath `
-                  -RedirectStandardOutput $stdout `
-                  -RedirectStandardError $stderr `
-                  -PassThru
-
-              $process.Id | Set-Content $pidFile
-
-              Start-Sleep -Seconds 5
-
-              if ($process.HasExited) {
-                  throw "Application failed to start. Check app-error.log."
-              }
-
-              Write-Host "Application successfully started!"
-              Write-Host "Process ID: $($process.Id)"
-              Write-Host "Deployment directory: $deployPath"
-          }
-          finally {
-              Pop-Location
-          }
+          Write-Host "Deployment successful!"
+          Write-Host "Files copied to $deployPath"
