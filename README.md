@@ -138,12 +138,13 @@ BrainBot uses MongoDB with Mongoose. There are three collections.
 - The deck list shows at most 25 decks.
 - Images are stored as Discord attachment links, which may stop loading over time.
 - A quiz in progress ends if the bot restarts.
-- Deployment is manual. The bot runs on a team member's server, and there is no automated deploy stage.
+- Each passing build on main is copied to the host automatically by a self hosted runner. The bot is restarted manually by the team member who hosts it.
 
 ## Security
 - Secrets (`DISCORD_TOKEN`, `MONGODB_URI`) are read from environment variables, and `.env` is git-ignored.
 - The database user has read/write access only.
 - All commands check ownership on the server side, and input lengths are validated.
+- The deploy runner is self hosted, so outside contributors workflow runs require approval and the runner is removed after the course.
 
 ## Setup Verification & Issues Log
 *(For Sprint Verification: Have a teammate follow these steps from scratch and document any setup issues or fixes below.)*
