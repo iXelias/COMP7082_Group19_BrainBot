@@ -53,3 +53,24 @@ jobs:
       - run: npm ci
       - name: Run functional tests
         run: npm run test:functional
+
+  deploy:
+    name: Deploy
+    needs: [unit-tests, functional-tests]
+    runs-on: self-hosted
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Verify self-hosted runner
+        run: |
+          echo "Self-hosted runner is working!"
+          hostname
+          whoami
+          pwd
+
+      - name: Deployment placeholder
+        run: |
+          echo "Build and tests passed."
+          echo "Self-hosted deployment runner executed successfully."
