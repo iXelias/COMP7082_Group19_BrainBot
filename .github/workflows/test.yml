@@ -58,7 +58,7 @@ jobs:
     name: Deploy
     needs: [unit-tests, functional-tests]
     runs-on: [self-hosted, windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'iXelias/COMP7082_Group19_BrainBot'
 
     steps:
       - name: Check out the code
@@ -68,18 +68,22 @@ jobs:
         shell: powershell
         run: |
           $deployPath = "C:\apps\BrainBot"
-
           New-Item -ItemType Directory -Force -Path $deployPath | Out-Null
 
-          robocopy $env:GITHUB_WORKSPACE $deployPath /MIR /XD .git node_modules /XF .env
-
-          if ($LASTEXITCODE -le 7) {
-            Write-Host "Deployment successful!"
-            exit 0
-          } else {
-            Write-Host "Deployment failed!"
+          robocopy $env:GITHUB_WORKSPACE $deployPath /MIR /XD .git .github node_modules /XF .env
+          if ($LASTEXITCODE -gt 7) {
+            Write-Host "Copy failed"
             exit $LASTEXITCODE
           }
 
-          Write-Host "Deployment successful!"
-          Write-Host "Files copied to $deployPath"
+          Set-Location $deployPath
+          npm.cmd ci --omit=dev
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Dependency install failed"
+            exit $LASTEXITCODE
+          }
+
+          $env:GITHUB_SHA | Out-File -Encoding ascii "$deployPath\DEPLOYED_COMMIT.txt"
+
+          Write-Host "Deployed commit $env:GITHUB_SHA to $deployPath"
+          Write-Host "Restart the bot on the server to run the new version."
