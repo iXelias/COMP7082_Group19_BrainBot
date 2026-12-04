@@ -3,9 +3,10 @@ A Discord bot for creating, studying, and sharing flashcards in any Discord serv
 
 ## Prerequisites
 Before setting up the project, make sure you have the following installed:
-- [Node.js](https://nodejs.org) (v18 or higher recommended)
+- [Node.js](https://nodejs.org) v22 (LTS) or newer
 - [Git](https://git-scm.com)
-- Access to the project's MongoDB Atlas cluster and Discord Developer Portal application
+- To run the bot (optional for reviewers): a Discord application and bot token (see step 4) and a MongoDB database, for example a free MongoDB Atlas cluster
+- To run the tests: nothing else. The tests use a temporary in-memory database, so no accounts or secrets are needed.
 
 ## Setup & Installation
 
@@ -28,7 +29,7 @@ Copy `.env.example` to `.env` (or create a new `.env` file in the root folder) a
 MONGODB_URI=your_mongodb_atlas_connection_string
 DISCORD_TOKEN=your_discord_bot_token
 ```
-- **MONGODB_URI:** The MongoDB Atlas connection string (ask a team member for it; never commit it).
+- **MONGODB_URI:** The MongoDB Atlas connection string (ask a team member for it or create a free MongoDB Atlast cluster and paste its connection string; never commit it).
 - **DISCORD_TOKEN:** The BrainBot token from the Discord Developer Portal.
 
 ### 4. Discord Developer Portal & Bot Invite (First-Time Setup)
@@ -65,21 +66,24 @@ Successfully reloaded application commands.
 Once the bot is online in Discord (press `Ctrl + R` in Discord if slash commands do not appear immediately):
 - `!ping` — Quick connectivity test (bot replies `Pong!`).
 - `/create-deck` — Create a new flashcard deck.
-- `/list-decks` — View all of your saved decks.
+- `/list-decks` — View your decks and decks shared in this server, with the creator's name beside shared ones.
 - `/create-card` — Add a question and answer to a deck.
 - `/list-cards` — View all flashcards inside a deck.
-- `/quiz` — Quiz yourself on a random card from a deck with a private answer reveal button.
+- `/quiz` — Review a deck one card at a time with Reveal, Correct, Incorrect and Skip buttons, and see a score summary at the end.
 - `/delete-card` — Delete a specific flashcard from a deck.
 - `/delete-deck` — Delete a deck and all flashcards inside it.
 - `/edit-card` — Edit the question, answer or image of a flashcard.
 - `/share-deck` — Share one of your decks with everyone in the server.
 - `/progress` — See how many cards you have reviewed, how many you knew, and your accuracy per deck.
 
-### Running Database Tests
-To verify MongoDB connectivity and schema validation independently of Discord:
-```bash
-npm test
-```
+### Running Tests
+The tests use a temporary in-memory MongoDB, so they need no credentials and never touch real data.
+
+- `npm test` — run everything
+- `npm run test:unit` — unit tests for the deck and flashcard services
+- `npm run test:functional` — functional tests for full user flows (sharing, review results, quiz sessions)
+
+GitHub Actions runs a Build job (install and syntax check), then the unit and functional tests, on every push.
 
 ## Database Schema
 BrainBot uses MongoDB with Mongoose. There are three collections.
@@ -106,6 +110,7 @@ BrainBot uses MongoDB with Mongoose. There are three collections.
 - `cardId` (ObjectId, required): the flashcard that was answered
 - `result` (String, required): `correct` or `incorrect`
 - `createdAt`, `updatedAt` (Date, automatic)
+- `sessionId` (String, required): groups the answers from one quiz run
 
 ### Relationships and Rules
 - One deck has many flashcards, and each flashcard belongs to one deck.
@@ -115,6 +120,30 @@ BrainBot uses MongoDB with Mongoose. There are three collections.
 - A shared deck can be reviewed by everyone in the server it was shared in.
 - Each Correct or Incorrect answer in a quiz is saved as a ReviewResult. Skipped cards are not saved.
 - Deleting a deck deletes its flashcards.
+
+## Core Workflow to Verify
+1. Run `/create-deck` with a title such as "Biology". The bot confirms the deck was created.
+2. Run `/create-card` twice to add two questions and answers to that deck.
+3. Run `/list-cards` on the deck. Both cards appear.
+4. Run `/quiz` on the deck. Press Reveal, then Correct, Incorrect or Skip for each card. A summary shows the counts and accuracy.
+5. Run `/progress`. Your totals and recent sessions appear.
+6. Run `/share-deck` on the deck. A second user in the same server runs `/list-decks` and sees it with your name. They can review it with `/quiz` but cannot edit or delete it.
+7. Run `/edit-card`, then `/delete-card` (it asks for confirmation first).
+
+## Known Issues and Limitations
+- A deck can be shared with only one server at a time, and there is no way to unshare it.
+- Decks cannot be renamed, and there is no search, filter or card prioritisation.
+- There is no leaderboard. Progress is shown as totals, per-deck accuracy and recent sessions.
+- Skipped cards are not recorded in review results.
+- The deck list shows at most 25 decks.
+- Images are stored as Discord attachment links, which may stop loading over time.
+- A quiz in progress ends if the bot restarts.
+- Deployment is manual. The bot runs on a team member's server, and there is no automated deploy stage.
+
+## Security
+- Secrets (`DISCORD_TOKEN`, `MONGODB_URI`) are read from environment variables, and `.env` is git-ignored.
+- The database user has read/write access only.
+- All commands check ownership on the server side, and input lengths are validated.
 
 ## Setup Verification & Issues Log
 *(For Sprint Verification: Have a teammate follow these steps from scratch and document any setup issues or fixes below.)*
